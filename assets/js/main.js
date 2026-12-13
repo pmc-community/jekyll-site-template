@@ -129,9 +129,16 @@ window.customiseTheme = (pageObj = null) => {
         //setTimeout(()=>clearTheUrl(),500);
     });
 
+    correctHighlightClassStyle();
+    
 }
 
 /* HERE ARE THE FUNCTIONS */
+
+const correctHighlightClassStyle = () => {
+    $('.highlight pre').addClass('p-4 bg-transparent');
+    $('.highlight pre').parent().addClass('border border-secondary border-opacity-25 bg-secondary bg-opacity-25');
+}
 
 const setPrefLang = () => {
     $(document)
