@@ -156,7 +156,7 @@ No misspellings detected.
 Permalink: /integrations/hubspot/
 File: integrations/hubspot.md
 Language detected: en
-No misspellings detected.
+Misspelled words: ok, opem
 
 Permalink: /integrations/new-relic/
 File: integrations/new-relic.md
