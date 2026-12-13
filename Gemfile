@@ -86,3 +86,5 @@ gem 'whatlanguage'
 gem 'em-websocket', '>= 0.5.3'
 
 
+
+gem "reverse_markdown", "~> 3.1"
