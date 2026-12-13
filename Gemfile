@@ -64,7 +64,7 @@ gem 'matrix'
 
 # for page keywords generator
 gem 'text_rank'
-gem 'engtagger'
+gem 'engtagger', '~> 0.4.0' # 2.x changes tagging output; preserve existing keyword generation behavior
 
 # for hubspot integration
 gem 'hubspot-api-client'

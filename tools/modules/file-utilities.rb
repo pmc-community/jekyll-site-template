@@ -384,8 +384,8 @@ module FileUtilities
         escaped = ERB::Util.html_escape(lines.join("\n"))
         <<~HTML
         <div class="highlighter-rouge dir-structure">
-            <div class="highlight">
-            <pre class="highlight"><code class="language-plaintext fw-normal">#{escaped}</code></pre>
+            <div class="highlight border border-secondary border-opacity-25">
+            <pre class=""><code class="language-plaintext">#{escaped}</code></pre>
             </div>
         </div>
         <style>
