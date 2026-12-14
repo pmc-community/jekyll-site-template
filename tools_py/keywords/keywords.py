@@ -29,13 +29,11 @@ tools_py_path = os.path.abspath(os.path.join("tools_py"))
 if tools_py_path not in sys.path:
     sys.path.append(tools_py_path)
 
-from modules.globals import (
-    get_key_value_from_yml,
-    get_env_value,
-)
+from modules.globals import get_key_value_from_yml
 
-# Load auth token
-auth_token = get_env_value(".env", "HUGGINGFACE_KEY")
+# The model is public, so send no token. False (not None) also ignores tokens saved on this machine.
+# For a private or gated model, put a valid token here instead.
+auth_token = False
 
 # ─── ENV & RESOURCE LIMITS (STRICT 40% MAX) ──────────────────────────────────
 RESOURCE_LIMIT_PERCENT = 0.40
@@ -97,7 +95,7 @@ def detect_device():
             _DEVICE = "cpu"
     except Exception:
         _DEVICE = "cpu"
-    
+
     return _DEVICE
 
 
@@ -223,7 +221,7 @@ def process_content(filename: str, content: str) -> Dict:
     print(f"{YELLOW}- PERMALINK: {filename} ... extracting keywords {RESET}", file=sys.stderr)
 
     content = remove_code_blocks(content)
-    
+
     all_kw = extract_keywords_keybert(content, MAX_KEYWORDS)
     return {"keywords": all_kw}
 

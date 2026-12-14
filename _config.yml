@@ -55,6 +55,7 @@ exclude:
   - config.ru
   - .github/
   - doc-raw-contents/
+  - doc-md/
   - start-up/
   - doc-change-log/
   - _data/

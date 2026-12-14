@@ -11,7 +11,7 @@ require_relative "../../tools/modules/file-utilities"
 module McpExport
   DEFAULTS = {
     "enabled"      => false,
-    "output_dir"   => "md-content",  # folder inside the built site for the .md files
+    "output_dir"   => "doc-md",  # folder in the project root; copied to _site as well
     "selector"     => "main",   # content wrapper in the rendered DOM
     "wait"         => 1.5,      # extra seconds after load/idle (late JS)
     "timeout"      => 30,
@@ -21,6 +21,7 @@ module McpExport
                        "iframe", "svg", "button", "[hidden]", ".no-mcp"]
   }.freeze
 
+  INDEX_FILE      = "mcp-index.json"
   FRONT_MATTER_RE = /\A(---[ \t]*\r?\n.*?\r?\n?)^(?:---|\.\.\.)[ \t]*$\r?\n?/m
   INVISIBLE_RE    = /[\u200B\u200C\u200D\u2060\uFEFF]/
   CODE_SPLIT_RE   = /(```.*?```|`[^`\n]+`)/m
@@ -41,6 +42,13 @@ module McpExport
     env = ENV["MCP_EXPORT"].to_s.strip.downcase
     return %w[1 true yes on].include?(env) unless env.empty?
     cfg["enabled"] == true
+  end
+
+  # Output folder name: a single relative folder, never empty or escaping the project
+  def output_dir(cfg)
+    dir = cfg["output_dir"].to_s.strip.gsub(%r{\A/+|/+\z}, "")
+    dir = DEFAULTS["output_dir"] if dir.empty? || dir.split("/").include?("..")
+    dir
   end
 
   # Reads the item's OWN front matter (values from _config.yml `defaults:`
@@ -210,29 +218,13 @@ module McpExport
 
     cleaned.gsub(/\n{3,}/, "\n\n").strip + "\n"
   end
-end
 
-Jekyll::Hooks.register :site, :post_write do |site|
-
-  Globals.putsColText(Globals::PURPLE,"Generating md content ...")
-
-  modified_files = FileUtilities.read_json_file("#{site.data['buildConfig']["rawContentFolder"]}/modified_files.json")["files"]
-  return if !modified_files
-
-  # mf = modified_files.length
-  mf = 1 # force md files generation
-
-  if (mf == 0)
-    Globals.moveUpOneLine
-    Globals.clearLine
-    Globals.putsColText(Globals::PURPLE,"Generating md content ... nothing to do! (no content changes)")
-  else
-
-    cfg = McpExport.settings(site)
-
-    unless McpExport.enabled?(cfg)
+  # Renders every eligible page and writes the .md files (plus the index)
+  # into <project root>/<output_dir>. Returns true if it ran, false if disabled.
+  def generate(site, cfg)
+    unless enabled?(cfg)
       Jekyll.logger.info "Markdown export:", "disabled (set mcp_export: true or MCP_EXPORT=true)"
-      next
+      return false
     end
 
     # heavy dependencies are loaded only when the export is on
@@ -243,21 +235,22 @@ Jekyll::Hooks.register :site, :post_write do |site|
     skipped = 0
     failed  = 0
     base    = "#{site.config['url']}#{site.config['baseurl']}"
-    out_dir = cfg["output_dir"].to_s.strip.gsub(%r{\A/+|/+\z}, "")
-    out_dir = "md-content" if out_dir.empty?
-    out_abs = File.join(site.dest, out_dir)
+    out_dir = output_dir(cfg)
+    src_abs = File.join(site.source, out_dir)
     server  = nil
     browser = nil
 
     begin
-      items = (site.pages + site.documents).select { |i| McpExport.candidate?(i) }
+      items = (site.pages + site.documents).select { |i| candidate?(i) }
       total = items.size
 
-      FileUtils.mkdir_p(out_abs)
+      # start from a clean project-root folder so stale files don't linger
+      FileUtils.rm_rf(src_abs)
+      FileUtils.mkdir_p(src_abs)
       Jekyll.logger.info "Markdown export:", "#{total} candidate pages, writing to #{out_dir}/"
 
-      server, port = McpExport.start_server(site)
-      browser = McpExport.build_browser(cfg)
+      server, port = start_server(site)
+      browser = build_browser(cfg)
       page = browser.create_page
       local = "http://127.0.0.1:#{port}#{site.config['baseurl']}"
 
@@ -265,7 +258,7 @@ Jekyll::Hooks.register :site, :post_write do |site|
         tag = "[#{n + 1}/#{total}]"
 
         # skip sources whose own front matter has no `permalink` key
-        permalink = McpExport.front_matter_permalink(site, item)
+        permalink = front_matter_permalink(site, item)
         if permalink.nil?
           skipped += 1
           Jekyll.logger.info "Markdown export:", "#{tag} #{item.url} - skipped (no permalink in front matter)"
@@ -275,7 +268,7 @@ Jekyll::Hooks.register :site, :post_write do |site|
 
         begin
           Jekyll.logger.info "Markdown export:", "#{tag} #{item.url} - rendering..."
-          html = McpExport.render(page, "#{local}#{item.url}", cfg)
+          html = render(page, "#{local}#{item.url}", cfg)
           main = Nokogiri::HTML(html).at_css(cfg["selector"])
           unless main
             skipped += 1
@@ -283,11 +276,11 @@ Jekyll::Hooks.register :site, :post_write do |site|
             next
           end
 
-          body = McpExport.to_markdown(main, cfg)
-          file = McpExport.md_filename(permalink)
+          body = to_markdown(main, cfg)
+          file = md_filename(permalink)
           rel  = "#{out_dir}/#{file}"
 
-          File.write(File.join(out_abs, file), body)
+          File.write(File.join(src_abs, file), body)
           Jekyll.logger.info "Markdown export:", "#{tag} #{item.url} -> #{rel} (#{body.bytesize} bytes)"
 
           index << {
@@ -303,12 +296,58 @@ Jekyll::Hooks.register :site, :post_write do |site|
         end
       end
 
-      File.write(File.join(site.dest, "mcp-index.json"), JSON.pretty_generate(index))
+      # the index lives next to the md files, so it survives builds that skip generation
+      File.write(File.join(src_abs, INDEX_FILE), JSON.pretty_generate(index))
       Jekyll.logger.info "Markdown export:", "done: #{index.size} written to #{out_dir}/, #{skipped} skipped, #{failed} failed"
     ensure
       browser&.quit
       server&.shutdown
     end
-    Globals.putsColText(Globals::PURPLE,"Generating md content ... done")
+
+    true
   end
+
+  # Copies <project root>/<output_dir> into _site, if that folder exists.
+  # Independent of whether generation ran in this build.
+  def copy_to_dest(site, cfg)
+    out_dir  = output_dir(cfg)
+    src_abs  = File.join(site.source, out_dir)
+    return false unless Dir.exist?(src_abs)
+
+    dest_abs = File.join(site.dest, out_dir)
+    FileUtils.rm_rf(dest_abs)
+    FileUtils.mkdir_p(File.dirname(dest_abs))
+    FileUtils.cp_r(src_abs, dest_abs)
+
+    # the index is also served from the site root
+    index_src = File.join(src_abs, INDEX_FILE)
+    FileUtils.cp(index_src, File.join(site.dest, INDEX_FILE)) if File.file?(index_src)
+
+    Jekyll.logger.info "Markdown export:", "copied #{out_dir}/ to #{File.basename(site.dest)}/#{out_dir}/"
+    true
+  end
+end
+
+Jekyll::Hooks.register :site, :post_write do |site|
+
+  Globals.putsColText(Globals::PURPLE,"Generating md content ...")
+
+  cfg = McpExport.settings(site)
+
+  modified_files = FileUtilities.read_json_file("#{site.data['buildConfig']["rawContentFolder"]}/modified_files.json")["files"]
+  mf = modified_files ? modified_files.length : 0
+  # mf = 1 # force md files generation
+
+  if (mf == 0)
+    Globals.moveUpOneLine
+    Globals.clearLine
+    Globals.putsColText(Globals::PURPLE,"Generating md content ... nothing to do! (no content changes)")
+  else
+    if McpExport.generate(site, cfg)
+      Globals.putsColText(Globals::PURPLE,"Generating md content ... done")
+    end
+  end
+
+  # always runs: copies doc-md from the project root into _site whenever it exists
+  McpExport.copy_to_dest(site, cfg)
 end

@@ -2,5 +2,6 @@
     "hubspot.beta": true,
     "python-envs.defaultEnvManager": "ms-python.python:system",
     "python-envs.pythonProjects": [],
+    "python.defaultInterpreterPath": "/Library/Frameworks/Python.framework/Versions/3.9/bin/python3",
     "hubspot.hublLinting": true
 }

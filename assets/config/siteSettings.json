@@ -721,8 +721,16 @@
       "autoSummary": "Learn how to structure and use the content in the most efficient way. The secret is to use to the maximum extent the features made available. Importing external content (at build time or at run time) is the most powerful.",
       "similarByContent": [
         {
-          "permalink": "/get-started/doc-contents/",
-          "title": "Docs root"
+          "permalink": "/content/content-items/",
+          "title": "Content items"
+        },
+        {
+          "permalink": "/components/intro/",
+          "title": "Components"
+        },
+        {
+          "permalink": "/intro/",
+          "title": "Introduction"
         }
       ],
       "readingTime": 2,

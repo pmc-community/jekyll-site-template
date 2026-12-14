@@ -64,7 +64,9 @@
     {
         "permalink": "/content/intro/",
         "similarFiles": [
-            "/get-started/doc-contents/"
+            "/content/content-items/",
+            "/components/intro/",
+            "/intro/"
         ]
     },
     {
