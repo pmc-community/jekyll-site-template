@@ -88,3 +88,5 @@ gem 'em-websocket', '>= 0.5.3'
 
 
 gem "reverse_markdown", "~> 3.1"
+
+gem "ferrum", "~> 1.0"
