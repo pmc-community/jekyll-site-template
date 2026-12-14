@@ -4,7 +4,7 @@ import os
 import re
 import sys
 import torch
-import fitz  # PyMuPDF
+import pymupdf as fitz  # PyMuPDF's typed import namespace
 import warnings
 import multiprocessing as mp
 from collections import defaultdict
@@ -15,6 +15,7 @@ from rich.console import Console
 from datetime import datetime, timezone
 import time
 import psutil
+from pathlib import Path
 
 # Setup
 hf_logging.set_verbosity_error()
@@ -36,16 +37,21 @@ else:
     DEVICE = "cpu"
 
 # === CUSTOM MODULE IMPORT ===
-tools_py_path = os.path.abspath(os.path.join('tools_py'))
+project_root = Path(__file__).resolve().parents[2]
+tools_py_path = str(project_root / 'tools_py')
 if tools_py_path not in sys.path:
     sys.path.append(tools_py_path)
 from modules.globals import get_key_value_from_yml, clean_up_text, get_env_value, generate_random_string
 
-auth_token = get_env_value('.env', 'HUGGINGFACE_KEY')
+auth_token = get_env_value(str(project_root / '.env'), 'HUGGINGFACE_KEY')
 
 # === SETTINGS ===
-build_settings_path = '_data/buildConfig.yml'
-MODEL_NAME = get_key_value_from_yml(build_settings_path, 'elements')['extDocSummary']['pdf_sum_model']
+build_settings_path = str(project_root / '_data' / 'buildConfig.yml')
+elements = get_key_value_from_yml(build_settings_path, 'elements') or {}
+summary_settings = elements.get('extDocSummary') or {}
+MODEL_NAME = summary_settings.get('pdf_sum_model')
+if not MODEL_NAME:
+    raise ValueError(f"Missing elements.extDocSummary.pdf_sum_model in {build_settings_path}")
 MAX_INPUT_TOKENS = 512
 SUMMARY_TOKENS = 200
 
@@ -179,7 +185,7 @@ def extract_structure(pdf_path):
 
 
     for page in doc:
-        blocks = page.get_text("blocks")
+        blocks = getattr(page, "get_text")("blocks")
         blocks.sort(key=lambda b: (b[1], b[0]))
         for block in blocks:
             text = block[4].strip()
@@ -274,7 +280,8 @@ def main(pdf_file_path):
     total_mem_gb = psutil.virtual_memory().total / (1024 ** 3)
     
     max_processes_by_mem = int((total_mem_gb * MEM_LIMIT_PERCENT / 100) / model_mem_estimate_gb)
-    max_processes_by_cpu = int(psutil.cpu_count(logical=True) * CPU_LIMIT_PERCENT / 100)
+    cpu_count = psutil.cpu_count(logical=True) or 1
+    max_processes_by_cpu = int(cpu_count * CPU_LIMIT_PERCENT / 100)
     
     num_workers = max(1, min(max_processes_by_mem, max_processes_by_cpu))
     

@@ -22,6 +22,7 @@ module McpExport
   }.freeze
 
   INDEX_FILE      = "mcp-index.json"
+  BASE_URL_KEY    = "DEPLOY_PROD_BASE_URL"
   FRONT_MATTER_RE = /\A(---[ \t]*\r?\n.*?\r?\n?)^(?:---|\.\.\.)[ \t]*$\r?\n?/m
   INVISIBLE_RE    = /[\u200B\u200C\u200D\u2060\uFEFF]/
   CODE_SPLIT_RE   = /(```.*?```|`[^`\n]+`)/m
@@ -49,6 +50,35 @@ module McpExport
     dir = cfg["output_dir"].to_s.strip.gsub(%r{\A/+|/+\z}, "")
     dir = DEFAULTS["output_dir"] if dir.empty? || dir.split("/").include?("..")
     dir
+  end
+
+  # Reads a variable from the real environment first, then from <project root>/.env
+  def env_value(site, key)
+    value = ENV[key].to_s.strip
+    return value unless value.empty?
+
+    env_file = File.join(site.source, ".env")
+    return "" unless File.file?(env_file)
+
+    File.foreach(env_file, encoding: "bom|utf-8") do |line|
+      match = line.match(/\A\s*(?:export\s+)?#{Regexp.escape(key)}\s*=(.*)/)
+      next unless match
+
+      raw    = match[1].strip
+      quoted = raw.match(/\A(["'])(.*?)\1/)
+      value  = quoted ? quoted[2] : raw.sub(/(\A|\s+)#.*\z/, "")
+    end
+    value.strip
+  end
+
+  # Base for url and md_url, always ending in "/"
+  def prod_base_url(site)
+    url = env_value(site, BASE_URL_KEY)
+    if url.empty?
+      url = "#{site.config['url']}#{site.config['baseurl']}"
+      Jekyll.logger.warn "Markdown export:", "#{BASE_URL_KEY} not set, using '#{url}' for url and md_url"
+    end
+    url.end_with?("/") ? url : "#{url}/"
   end
 
   # Reads the item's OWN front matter (values from _config.yml `defaults:`
@@ -234,7 +264,7 @@ module McpExport
     index   = []
     skipped = 0
     failed  = 0
-    base    = "#{site.config['url']}#{site.config['baseurl']}"
+    base    = prod_base_url(site)
     out_dir = output_dir(cfg)
     src_abs = File.join(site.source, out_dir)
     server  = nil
@@ -286,9 +316,9 @@ module McpExport
           index << {
             "title"       => item.data["title"].to_s,
             "description" => item.data["description"].to_s,
-            "url"         => "#{base}#{item.url}",
+            "url"         => "#{base}#{item.url.delete_prefix('/')}",
             "path"        => rel,
-            "md_url"      => "#{base}/#{rel}"
+            "md_url"      => "#{base}#{rel}"
           }
         rescue => e
           failed += 1

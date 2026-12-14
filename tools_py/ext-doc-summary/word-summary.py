@@ -17,6 +17,7 @@ import datetime
 import nltk
 from nltk.tokenize import sent_tokenize, PunktSentenceTokenizer
 import contextlib
+from pathlib import Path
 
 # Make sure to download the pretrained tokenizer if not already done
 with contextlib.redirect_stdout(None), contextlib.redirect_stderr(None):
@@ -38,15 +39,20 @@ else:
     DEVICE = "cpu"
 
 # === CUSTOM MODULE IMPORT ===
-tools_py_path = os.path.abspath(os.path.join('tools_py'))
+project_root = Path(__file__).resolve().parents[2]
+tools_py_path = str(project_root / 'tools_py')
 if tools_py_path not in sys.path:
     sys.path.append(tools_py_path)
 from modules.globals import get_key_value_from_yml, clean_up_text, get_the_modified_files, get_env_value, generate_random_string
-auth_token = get_env_value('.env', 'HUGGINGFACE_KEY')
+auth_token = get_env_value(str(project_root / '.env'), 'HUGGINGFACE_KEY')
 
 # === SETTINGS ===
-build_settings_path = '_data/buildConfig.yml'
-MODEL_NAME = get_key_value_from_yml(build_settings_path, 'elements')['extDocSummary']['word_sum_model']
+build_settings_path = str(project_root / '_data' / 'buildConfig.yml')
+elements = get_key_value_from_yml(build_settings_path, 'elements') or {}
+summary_settings = elements.get('extDocSummary') or {}
+MODEL_NAME = summary_settings.get('word_sum_model')
+if not MODEL_NAME:
+    raise ValueError(f"Missing elements.extDocSummary.word_sum_model in {build_settings_path}")
 SECTION_HEADING = "Heading 1"
 MAX_INPUT_TOKENS = 512
 SUMMARY_TOKENS = 200

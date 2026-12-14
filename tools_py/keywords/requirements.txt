@@ -1,0 +1,2 @@
+# Runtime dependency for keyword extraction.
+keybert==0.9.0

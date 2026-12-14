@@ -48,6 +48,8 @@ langdetect.detector_factory.DetectorFactory.seed = 42
 build_settings_path = '_data/buildConfig.yml'
 rawContentFolder = get_key_value_from_yml(build_settings_path, 'rawContentFolder')
 summary_cfg = get_key_value_from_yml(build_settings_path, 'pyPageSummary')
+if not isinstance(summary_cfg, dict):
+    summary_cfg = {}
 summaryLength = summary_cfg['summaryLength']
 usePrompt = summary_cfg['usePrompt']
 return_tensors = summary_cfg['tokenizer']['return_tensors']
@@ -72,7 +74,7 @@ tokenizer = None
 
 def log(message):
     """Progress goes to stderr, so stdout stays pure JSON."""
-    print(f"[pid {os.getpid()}] {message}", file=sys.stderr, flush=True)
+    #print(f"[pid {os.getpid()}] {message}", file=sys.stderr, flush=True)
 
 
 def load_model():
@@ -86,9 +88,9 @@ def init_worker(num_threads):
     global model, tokenizer
     import torch
     torch.set_num_threads(num_threads)  # stop workers fighting over the same cores
-    log("loading model...")
+    #log("loading model...")
     model, tokenizer = load_model()
-    log("model ready")
+    #log("model ready")
 
 
 # === HELPERS ===
@@ -108,7 +110,7 @@ def ensure_nltk_data():
         try:
             nltk.data.find(f'tokenizers/{package}')
         except LookupError:
-            log(f"downloading nltk {package}...")
+            #log(f"downloading nltk {package}...")
             nltk.download(package, quiet=True)
 
 
@@ -271,7 +273,7 @@ def process_file_mp(file_name):
     except Exception:
         lang = 'en'
 
-    log(f"summarizing {permalink}...")
+    #log(f"summarizing {permalink}...")
     summary = summarize_text(text, lang=lang)
 
     full_prompt = prompt % (get_language_name(lang), summaryLength)
@@ -304,12 +306,12 @@ def process_files(file_names):
 
     # Load once here first: downloads the model a single time, and a bad token,
     # model name or missing package fails loudly before any worker starts.
-    log(f"checking that {model_name} loads...")
+    #log(f"checking that {model_name} loads...")
     load_model()
 
     workers = pick_worker_count(len(file_names))
     threads = max(1, (os.cpu_count() or 1) // workers)
-    log(f"{len(file_names)} file(s), {workers} worker(s), {threads} thread(s) each")
+    #log(f"{len(file_names)} file(s), {workers} worker(s), {threads} thread(s) each")
 
     failed = []
     try:

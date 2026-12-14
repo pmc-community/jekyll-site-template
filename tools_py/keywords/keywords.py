@@ -45,7 +45,7 @@ MAX_MEMORY_BYTES = int(total_memory * RESOURCE_LIMIT_PERCENT)
 os.environ["TRANSFORMERS_MAX_MEM"] = str(MAX_MEMORY_BYTES)
 
 # Thread/CPU Limit
-MAX_THREADS = max(1, int(os.cpu_count() * RESOURCE_LIMIT_PERCENT))
+MAX_THREADS = max(1, int((os.cpu_count() or 1) * RESOURCE_LIMIT_PERCENT))
 os.environ["OMP_NUM_THREADS"] = str(MAX_THREADS)
 os.environ["OPENBLAS_NUM_THREADS"] = str(MAX_THREADS)
 os.environ["MKL_NUM_THREADS"] = str(MAX_THREADS)
@@ -71,6 +71,8 @@ warnings.filterwarnings("ignore")
 # ─── CONFIG ───────────────────────────────────────────────────────────────────
 build_settings_path = "_data/buildConfig.yml"
 page_keywords_cfg = get_key_value_from_yml(build_settings_path, "pageKeywords")
+if not isinstance(page_keywords_cfg, dict):
+    page_keywords_cfg = {}
 
 MIN_KEYWORDS = int(page_keywords_cfg.get("minKeywords", 5))
 MAX_KEYWORDS = int(page_keywords_cfg.get("maxKeywords", 20))
@@ -133,7 +135,9 @@ def get_models() -> Dict:
     except Exception:
         pass
 
-    kw_model = KeyBERT(model=embedder)
+    # KeyBERT accepts a SentenceTransformer instance at runtime; its type
+    # annotation incorrectly restricts this argument to str.
+    kw_model = KeyBERT(model=embedder)  # type: ignore[arg-type]
     tokenizer = AutoTokenizer.from_pretrained("intfloat/e5-base-v2", legacy=False, token=auth_token)
 
     _MODELS = {
