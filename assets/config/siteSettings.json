@@ -1767,10 +1767,10 @@
         "docs"
       ],
       "excerpt": "documentation, markdown, docaroo, developer, create, guide, faqs, excel, contributor, onboarding",
-      "lastUpdate": "2025-11-08 17:21:34 +0200",
+      "lastUpdate": "2026-12-14 17:28:54 +0200",
       "lastUpdateUTC": 0,
-      "createTime": "2025-11-08 17:21:34 +0200",
-      "createTimeUTC": 1762615294,
+      "createTime": "2026-12-14 17:28:54 +0200",
+      "createTimeUTC": 1797262134,
       "relatedPages": [
         {
           "title": "Get started",
@@ -2371,7 +2371,7 @@
         {
           "title": "Introduction",
           "permalink": "/intro/",
-          "lastUpdate": "08-Nov-2025"
+          "lastUpdate": "14-Dec-2026"
         },
         {
           "title": "Maintain",
@@ -2411,7 +2411,7 @@
         {
           "title": "Introduction",
           "permalink": "/intro/",
-          "lastUpdate": "08-Nov-2025"
+          "lastUpdate": "14-Dec-2026"
         },
         {
           "title": "Config Files",
@@ -3326,7 +3326,7 @@
         {
           "title": "Introduction",
           "permalink": "/intro/",
-          "lastUpdate": "08-Nov-2025"
+          "lastUpdate": "14-Dec-2026"
         },
         {
           "title": "Config Files",
