@@ -89,6 +89,7 @@ heading_anchors: false
 # set the favicon just to be sure
 favicon_ico: "favicon.png"
 
+# enable/disable content export to md files for LLM/MCP integration
 mcp_export: true
 
 # define the folder where jekyll will look for collection, otherwise will look in the root folder

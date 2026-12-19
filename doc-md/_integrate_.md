@@ -20,32 +20,16 @@ Use the integrations only in the case you really need to monitor/measure perform
 
 As general rule, the integrations are provided in `no code`/`low code` way. However, the framework on which Docaroo is built provides the options to extend the functionalities and enhance integrations in a traditional way … writing code.
 
- Show 5 10 25 50
+ Show
 
-  | Platform
-
- | Purpose
-
- | Comments
-
- | No-Code
-
- | Low-Code
-
- | Advanced
-
- | Config file(s)
-
- | Code extensions
-
- |
+| Platform | Purpose | Comments | No-Code | Low-Code | Advanced | Config file(s) | Code extensions |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-   | Google Analytics | collect site usage info | usually it collects GTM data too; recommended to be integrated with HubSpot to consolidate site interactions data | 🟣 | | | buildConfig.yml | |
- | Google Tag Manager | feature interactions | define custom tags and use hooks to trigger GTM tag updates; see also GTM documentation | 🟣 | 🟣 | | buildConfig.yml | Hooks |
- | HubSpot | feedback | create and use a feedback form | 🟣 | | 🟣 | buildConfig.yml; siteConfig.yml | Custom code |
- | New Relic | log; monitor | use hooks to log relevant actions and their results; monitoring works no-code | 🟣 | 🟣 | | env | Hooks |
- | GitHub | embed external content | use the pre-built Liquid tags to embed content from public and private repositories | 🟣 | | | env; buildConfig.yml | |
- | Algolia | search in site | Algolia DocSearch provided by default; Index updates provided for Algolia Search (no UI experience yet) | 🟣 | | 🟣 | env; buildConfig.yml | Custom code |
+| Google Analytics | collect site usage info | usually it collects GTM data too; recommended to be integrated with HubSpot to consolidate site interactions data | 🟣 |  |  | buildConfig.yml |  |
+| Google Tag Manager | feature interactions | define custom tags and use hooks to trigger GTM tag updates; see also GTM documentation | 🟣 | 🟣 |  | buildConfig.yml | Hooks |
+| HubSpot | feedback | create and use a feedback form | 🟣 |  | 🟣 | buildConfig.yml; siteConfig.yml | Custom code |
+| New Relic | log; monitor | use hooks to log relevant actions and their results; monitoring works no-code | 🟣 | 🟣 |  | env | Hooks |
+| GitHub | embed external content | use the pre-built Liquid tags to embed content from public and private repositories | 🟣 |  |  | env; buildConfig.yml |  |
+| Algolia | search in site | Algolia DocSearch provided by default; Index updates provided for Algolia Search (no UI experience yet) | 🟣 |  | 🟣 | env; buildConfig.yml | Custom code |
 
 As general rule and except GA/GTM integration which does not depend at all on a Google paid plan or similar because Analytics and Tag Manager are free to use, all the other integrations `can work well on the related platform free plans`. In fact, for small/medium sites, the free plans of the integrated platforms are enough for regular operations. However, if the site gains more users and the traffic grows (which we all want 😁), paid plans for the integrated platforms should be considered.
 

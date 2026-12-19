@@ -55,33 +55,19 @@ Here is an example of a `simple` table without head, having merged cells on rows
 %}
 ```
 
- Show 5 10 25 50
+ Show
 
-  | Col 1
-
- | Col 2
-
- | Col 3
-
- | Col 4
-
- | Col 5
-
- |
+| Col 1 | Col 2 | Col 3 | Col 4 | Col 5 |
 | --- | --- | --- | --- | --- |
-   | 1 | a | 1-a | 6 |
-rotated text
- |
- | 3 | c | 3-c | 18 |
- | 4 | d | 4-d | 24 |
- | 5 | e | 5-e | 30 |
- | 6 | f | 6-f | 36 |
- | 7 | merged cells |
- | 8 |
-again, merged cells
- | 48 |
- | 9 | 54 |
- | 10 | 60 |
+| 1 | a | 1-a | 6 | rotated text |
+| 3 | c | 3-c | 18 | rotated text |
+| 4 | d | 4-d | 24 | rotated text |
+| 5 | e | 5-e | 30 | rotated text |
+| 6 | f | 6-f | 36 | rotated text |
+| 7 | merged cells |  |  | rotated text |
+| 8 | again, merged cells |  | 48 | rotated text |
+| 9 | again, merged cells |  | 54 | rotated text |
+| 10 | again, merged cells |  | 60 | rotated text |
 
 Note that table above contains merged cells, thus some features are not available. `simple` parameter can be ignored here but is intentionally provided to show that, even if passed as `false`, the table will stay `simple`, without some features.
 
@@ -99,34 +85,14 @@ Here is an example of a `featured` table with head, without merged cells on rows
 %}
 ```
 
-Show 5102550
-
-Search:
-
-  | Col 1
-
- | Col 2
-
- | Col 3
-
- | Col 4
-
- |
+| Col 1 | Col 2 | Col 3 | Col 4 |
 | --- | --- | --- | --- |
-  | 1 | a | 1-a | 6 |
+| 1 | a | 1-a | 6 |
 | 2 | b | 2-b | 12 |
 | 3 | c | 3-c | 18 |
 | 4 | d | 4-d | 24 |
 | 5 | e | 5-e | 30 |
-
-Showing 1 to 5 of 6 entries
-
-- «
-- ‹
-- 1
-- 2
-- ›
-- »
+| 6 | f | 6-f | 36 |
 
 Note that the table above does not contains merged cells, thus can be fully featured, depending on `simple` parameter.
 

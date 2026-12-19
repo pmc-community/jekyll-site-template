@@ -14,8 +14,6 @@ In a simple FAQ item both question and answer are simple texts. Markdown syntax 
 
 `SIMPLE FAQ ITEM`
 
-# This is a question
-
 This is the answer to This is a question
 
 `END SIMPLE FAQ ITEM`
@@ -33,8 +31,6 @@ In a rich content FAQ item the question is always simple texts. Markdown syntax 
 ```
 
 `RICH CONTENT FAQ ITEM`
-
-# How was rock invented?
 
  YouTube Thumbnail
 
@@ -64,8 +60,6 @@ Faq items can contain imported content too, but only in the body. The question (
 ```
 
 `EXTERNAL CONTENT FAQ ITEM`
-
-# External content here
 
 Docaroo supports 2 types of text search:
 
@@ -105,11 +99,7 @@ Adding FAQ items one after the other will result in a FAQ section.
 
 `FAQ SECTION`
 
-# This is a question
-
 This is the answer to This is a question
-
-# External content here
 
 Docaroo supports 2 types of text search:
 

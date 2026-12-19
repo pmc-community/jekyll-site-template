@@ -21,18 +21,12 @@ Except for `_config.yml`, Docaroo configuration files are located in `_data` fol
 └── 📄 siteConfig.yml
 ```
 
- Show 5 10 25 50
+ Show
 
-  | File
-
- | Location
-
- | Description
-
- |
+| File | Location | Description |
 | --- | --- | --- |
-   | \_config.yml | Root | Regular Jekyll configuration file |
- | siteConfig.yml | \_data | Site configuration and settings needed at run time |
- | buildConfig.yml | \_data | Site configurations and settings needed at build time |
- | pageConfig.yml | \_data | Individual page settings needed at run time |
- | pageBuildConfig.yml | \_data | Individual page settings needed at bulid time |
+| \_config.yml | Root | Regular Jekyll configuration file |
+| siteConfig.yml | \_data | Site configuration and settings needed at run time |
+| buildConfig.yml | \_data | Site configurations and settings needed at build time |
+| pageConfig.yml | \_data | Individual page settings needed at run time |
+| pageBuildConfig.yml | \_data | Individual page settings needed at bulid time |
