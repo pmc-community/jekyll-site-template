@@ -7,6 +7,7 @@ from multiprocessing import cpu_count
 import json
 import sys
 import logging
+from pathlib import Path
 
 
 # Suppress TensorFlow logging messages
@@ -23,19 +24,27 @@ tf.config.threading.set_inter_op_parallelism_threads(num_threads)
 tf.config.threading.set_intra_op_parallelism_threads(num_threads)
 
 # Import custom modules
-tools_py_path = os.path.abspath(os.path.join('tools_py'))
+project_root = Path(__file__).resolve().parents[2]
+tools_py_path = str(project_root / 'tools_py')
 if tools_py_path not in sys.path:
     sys.path.append(tools_py_path)
 from modules.globals import get_key_value_from_yml, get_the_modified_files
 
 # Get settings from YAML
-build_settings_path = '_data/buildConfig.yml'
-rawContentFolder = get_key_value_from_yml(build_settings_path, 'rawContentFolder')
-threadMultiplicator = get_key_value_from_yml(build_settings_path, 'pySimilarPagesByContent')['threadMultiplicator']
-max_files_per_batch = get_key_value_from_yml(build_settings_path, 'pySimilarPagesByContent')['files_batch']
-similarity_threshold = get_key_value_from_yml(build_settings_path, 'pySimilarPagesByContent')['similarity_threshold']
-model_url = get_key_value_from_yml(build_settings_path, 'pySimilarPagesByContent')['model_url']
-max_files_per_chunk = get_key_value_from_yml(build_settings_path, 'pySimilarPagesByContent')['chunk_size_in_files_batch']
+build_settings_path = str(project_root / '_data' / 'buildConfig.yml')
+similar_pages_settings = get_key_value_from_yml(build_settings_path, 'pySimilarPagesByContent') or {}
+raw_content_folder_setting = get_key_value_from_yml(build_settings_path, 'rawContentFolder')
+if not isinstance(raw_content_folder_setting, str) or not raw_content_folder_setting:
+    raise ValueError(f"Missing rawContentFolder in {build_settings_path}")
+rawContentFolder = str(project_root / raw_content_folder_setting)
+try:
+    threadMultiplicator = similar_pages_settings['threadMultiplicator']
+    max_files_per_batch = similar_pages_settings['files_batch']
+    similarity_threshold = similar_pages_settings['similarity_threshold']
+    model_url = similar_pages_settings['model_url']
+    max_files_per_chunk = similar_pages_settings['chunk_size_in_files_batch']
+except KeyError as error:
+    raise ValueError(f"Missing {error.args[0]} in pySimilarPagesByContent settings") from error
 
 # Load the model once globally
 model = hub.load(model_url)

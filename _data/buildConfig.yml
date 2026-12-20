@@ -105,7 +105,7 @@ faq:
   pagination: true
   displayedPagesDesktop: 10
   displayedPagesMobile: 7
-  perPage: 5
+  perPage: 10
   faqToc: true
 elements:
   figma:
@@ -124,6 +124,6 @@ elements:
     word_sum_model: "facebook/bart-large-cnn"
     pdf_sum_model: "facebook/bart-large-cnn"
 cloudflare:
-  enabled: true
+  enabled: true #may generate issues on safari if enabled
   workerBase: https://docaroo-scripts.innohub-space.workers.dev/cdn-proxy/
 spellCheck: true

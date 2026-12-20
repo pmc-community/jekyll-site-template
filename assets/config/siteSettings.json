@@ -111,8 +111,9 @@
     "navPrevNextEnabled": true,
     "hsIntegration": {
       "enabled": true,
-      "bootstrapCSS": "https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css",
-      "bootstrapJS": "https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.min.js",
+      "legacyForms": true,
+      "bootstrapCSS": "https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/css/bootstrap.min.css",
+      "bootstrapJS": "https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.min.js",
       "bootstrapIconsCSS": "https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css",
       "forms": {
         "elements": {
@@ -720,8 +721,16 @@
       "autoSummary": "Learn how to structure and use the content in the most efficient way. The secret is to use to the maximum extent the features made available. Importing external content (at build time or at run time) is the most powerful.",
       "similarByContent": [
         {
-          "permalink": "/get-started/doc-contents/",
-          "title": "Docs root"
+          "permalink": "/content/content-items/",
+          "title": "Content items"
+        },
+        {
+          "permalink": "/components/intro/",
+          "title": "Components"
+        },
+        {
+          "permalink": "/intro/",
+          "title": "Introduction"
         }
       ],
       "readingTime": 2,
@@ -1228,12 +1237,12 @@
       "createTimeUTC": 1759673895,
       "relatedPages": [
         {
-          "title": "Deploy",
-          "permalink": "/go-live/deploy/"
-        },
-        {
           "title": "GitHub",
           "permalink": "/integrations/github/"
+        },
+        {
+          "title": "Deploy",
+          "permalink": "/go-live/deploy/"
         },
         {
           "title": "Config Options",
@@ -1310,14 +1319,6 @@
         {
           "permalink": "/go-live/deploy/",
           "title": "Deploy"
-        },
-        {
-          "permalink": "/go-live/build/",
-          "title": "Build and test"
-        },
-        {
-          "permalink": "/integrations/algolia/",
-          "title": "Algolia"
         }
       ],
       "readingTime": 3,
@@ -1397,16 +1398,8 @@
       "autoSummary": "Building and testing the site means go generate the site, running the automatic testing and the spell checking. Following the site build and tests results, corrections may be needed. When everything is fine, is time to serve the site locally and test its appearance and functionality.",
       "similarByContent": [
         {
-          "permalink": "/go-live/",
-          "title": "Go live"
-        },
-        {
           "permalink": "/get-started/",
           "title": "Get started"
-        },
-        {
-          "permalink": "/go-live/deploy/",
-          "title": "Deploy"
         }
       ],
       "readingTime": 6,
@@ -1427,10 +1420,10 @@
         "deploy"
       ],
       "excerpt": "deploying, hosting, netlify, github, configuring, process, env, build, update, docaroo",
-      "lastUpdate": "2025-10-30 16:56:08 +0200",
+      "lastUpdate": "2025-11-10 20:30:42 +0200",
       "lastUpdateUTC": 0,
-      "createTime": "2025-10-30 16:56:08 +0200",
-      "createTimeUTC": 1761836168,
+      "createTime": "2025-11-10 20:30:42 +0200",
+      "createTimeUTC": 1762799442,
       "relatedPages": [
         {
           "title": "Build and test",
@@ -1454,17 +1447,9 @@
         {
           "permalink": "/integrations/github/",
           "title": "GitHub"
-        },
-        {
-          "permalink": "/integrations/algolia/",
-          "title": "Algolia"
-        },
-        {
-          "permalink": "/go-live/build/",
-          "title": "Build and test"
         }
       ],
-      "readingTime": 4,
+      "readingTime": 5,
       "hasDynamicContent": false,
       "parent": "Go live"
     },
@@ -1547,10 +1532,6 @@
       ],
       "autoSummary": "Docaroo provides out-of-the-box full integration with algolia docsearch. The search experience has multilanguage support by default.",
       "similarByContent": [
-        {
-          "permalink": "/go-live/deploy/",
-          "title": "Deploy"
-        },
         {
           "permalink": "/get-started/",
           "title": "Get started"
@@ -1642,10 +1623,6 @@
         {
           "permalink": "/go-live/deploy/",
           "title": "Deploy"
-        },
-        {
-          "permalink": "/content/ec/",
-          "title": "External content"
         }
       ],
       "readingTime": 2,
@@ -1669,10 +1646,10 @@
         "code"
       ],
       "excerpt": "hubspot, tracking, feedback, enabled, portalid, documentation, embed, feature, configure, custom",
-      "lastUpdate": "2025-10-28 10:53:15 +0200",
+      "lastUpdate": "2026-12-13 18:36:33 +0200",
       "lastUpdateUTC": 0,
-      "createTime": "2025-10-28 10:53:15 +0200",
-      "createTimeUTC": 1761641595,
+      "createTime": "2026-12-13 18:36:33 +0200",
+      "createTimeUTC": 1797179793,
       "relatedPages": [
         {
           "title": "Algolia",
@@ -1790,10 +1767,10 @@
         "docs"
       ],
       "excerpt": "documentation, markdown, docaroo, developer, create, guide, faqs, excel, contributor, onboarding",
-      "lastUpdate": "2025-11-08 17:21:34 +0200",
+      "lastUpdate": "2026-12-14 18:35:43 +0200",
       "lastUpdateUTC": 0,
-      "createTime": "2025-11-08 17:21:34 +0200",
-      "createTimeUTC": 1762615294,
+      "createTime": "2026-12-14 18:35:43 +0200",
+      "createTimeUTC": 1797266143,
       "relatedPages": [
         {
           "title": "Get started",
@@ -1823,6 +1800,43 @@
           "title": "Content"
         }
       ],
+      "readingTime": 3,
+      "hasDynamicContent": false,
+      "parent": ""
+    },
+    {
+      "title": "Maintain",
+      "permalink": "/maintain/",
+      "categories": [
+        "Start",
+        "Go live"
+      ],
+      "tags": [
+        "docs",
+        "documents",
+        "maintain"
+      ],
+      "excerpt": "documentation, iawriter, markdown, maintaining, repository, editor, zettlr, tags, update, site",
+      "lastUpdate": "2025-11-10 20:30:42 +0200",
+      "lastUpdateUTC": 0,
+      "createTime": "2025-11-10 20:30:42 +0200",
+      "createTimeUTC": 1762799442,
+      "relatedPages": [
+        {
+          "title": "Docs root",
+          "permalink": "/get-started/doc-contents/"
+        },
+        {
+          "title": "Get started",
+          "permalink": "/get-started/"
+        },
+        {
+          "title": "Introduction",
+          "permalink": "/intro/"
+        }
+      ],
+      "autoSummary": "Maintaining the documentation is about keeping the content up-to-date, removing obsolete content or adding new content. Updating content can be related to refreshing the associated taxonomies (site tags, site categories).",
+      "similarByContent": [],
       "readingTime": 3,
       "hasDynamicContent": false,
       "parent": ""
@@ -1887,10 +1901,10 @@
         "options"
       ],
       "excerpt": "config, options, documentation, personalisation, functionalities, dev, appearance, modified, sections, mode",
-      "lastUpdate": "2025-10-30 12:27:31 +0200",
+      "lastUpdate": "2026-12-13 18:36:33 +0200",
       "lastUpdateUTC": 0,
-      "createTime": "2025-10-30 12:27:31 +0200",
-      "createTimeUTC": 1761820051,
+      "createTime": "2026-12-13 18:36:33 +0200",
+      "createTimeUTC": 1797179793,
       "relatedPages": [
         {
           "title": "Config Files",
@@ -1940,6 +1954,7 @@
     "deploy",
     "docs",
     "documentation",
+    "documents",
     "docx",
     "download",
     "embed",
@@ -1964,6 +1979,7 @@
     "log",
     "lottie",
     "low-code",
+    "maintain",
     "measure",
     "monitor",
     "new relic",
@@ -2020,7 +2036,7 @@
         {
           "title": "HubSpot",
           "permalink": "/integrations/hubspot/",
-          "lastUpdate": "28-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         }
       ],
       "numPages": 2
@@ -2075,7 +2091,7 @@
         {
           "title": "Deploy",
           "permalink": "/go-live/deploy/",
-          "lastUpdate": "30-Oct-2025"
+          "lastUpdate": "10-Nov-2025"
         },
         {
           "title": "Go live",
@@ -2100,7 +2116,7 @@
         {
           "title": "Deploy",
           "permalink": "/go-live/deploy/",
-          "lastUpdate": "30-Oct-2025"
+          "lastUpdate": "10-Nov-2025"
         },
         {
           "title": "Go live",
@@ -2195,7 +2211,7 @@
         {
           "title": "HubSpot",
           "permalink": "/integrations/hubspot/",
-          "lastUpdate": "28-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         }
       ],
       "numPages": 4
@@ -2215,7 +2231,7 @@
         {
           "title": "Config Options",
           "permalink": "/get-started/config-options/",
-          "lastUpdate": "30-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         }
       ],
       "numPages": 3
@@ -2245,7 +2261,7 @@
         {
           "title": "Config Options",
           "permalink": "/get-started/config-options/",
-          "lastUpdate": "30-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         }
       ],
       "numPages": 3
@@ -2330,7 +2346,7 @@
         {
           "title": "Deploy",
           "permalink": "/go-live/deploy/",
-          "lastUpdate": "30-Oct-2025"
+          "lastUpdate": "10-Nov-2025"
         },
         {
           "title": "Go live",
@@ -2355,7 +2371,12 @@
         {
           "title": "Introduction",
           "permalink": "/intro/",
-          "lastUpdate": "08-Nov-2025"
+          "lastUpdate": "14-Dec-2026"
+        },
+        {
+          "title": "Maintain",
+          "permalink": "/maintain/",
+          "lastUpdate": "10-Nov-2025"
         },
         {
           "title": "Config Files",
@@ -2365,10 +2386,10 @@
         {
           "title": "Config Options",
           "permalink": "/get-started/config-options/",
-          "lastUpdate": "30-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         }
       ],
-      "numPages": 5
+      "numPages": 6
     },
     "documentation": {
       "pages": [
@@ -2390,7 +2411,7 @@
         {
           "title": "Introduction",
           "permalink": "/intro/",
-          "lastUpdate": "08-Nov-2025"
+          "lastUpdate": "14-Dec-2026"
         },
         {
           "title": "Config Files",
@@ -2400,10 +2421,20 @@
         {
           "title": "Config Options",
           "permalink": "/get-started/config-options/",
-          "lastUpdate": "30-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         }
       ],
       "numPages": 6
+    },
+    "documents": {
+      "pages": [
+        {
+          "title": "Maintain",
+          "permalink": "/maintain/",
+          "lastUpdate": "10-Nov-2025"
+        }
+      ],
+      "numPages": 1
     },
     "docx": {
       "pages": [
@@ -2535,7 +2566,7 @@
         {
           "title": "HubSpot",
           "permalink": "/integrations/hubspot/",
-          "lastUpdate": "28-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         }
       ],
       "numPages": 1
@@ -2590,7 +2621,7 @@
         {
           "title": "HubSpot",
           "permalink": "/integrations/hubspot/",
-          "lastUpdate": "28-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         }
       ],
       "numPages": 1
@@ -2635,7 +2666,7 @@
         {
           "title": "HubSpot",
           "permalink": "/integrations/hubspot/",
-          "lastUpdate": "28-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         },
         {
           "title": "Integrate",
@@ -2725,6 +2756,16 @@
       ],
       "numPages": 3
     },
+    "maintain": {
+      "pages": [
+        {
+          "title": "Maintain",
+          "permalink": "/maintain/",
+          "lastUpdate": "10-Nov-2025"
+        }
+      ],
+      "numPages": 1
+    },
     "measure": {
       "pages": [
         {
@@ -2780,7 +2821,7 @@
         {
           "title": "HubSpot",
           "permalink": "/integrations/hubspot/",
-          "lastUpdate": "28-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         }
       ],
       "numPages": 3
@@ -2840,7 +2881,7 @@
         {
           "title": "Config Options",
           "permalink": "/get-started/config-options/",
-          "lastUpdate": "30-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         }
       ],
       "numPages": 1
@@ -3040,7 +3081,7 @@
         {
           "title": "Deploy",
           "permalink": "/go-live/deploy/",
-          "lastUpdate": "30-Oct-2025"
+          "lastUpdate": "10-Nov-2025"
         },
         {
           "title": "Go live",
@@ -3250,7 +3291,7 @@
         {
           "title": "HubSpot",
           "permalink": "/integrations/hubspot/",
-          "lastUpdate": "28-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         }
       ],
       "numPages": 2
@@ -3285,7 +3326,7 @@
         {
           "title": "Introduction",
           "permalink": "/intro/",
-          "lastUpdate": "08-Nov-2025"
+          "lastUpdate": "14-Dec-2026"
         },
         {
           "title": "Config Files",
@@ -3295,7 +3336,7 @@
         {
           "title": "Config Options",
           "permalink": "/get-started/config-options/",
-          "lastUpdate": "30-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         }
       ],
       "numPages": 8
@@ -3315,15 +3356,20 @@
         {
           "title": "Deploy",
           "permalink": "/go-live/deploy/",
-          "lastUpdate": "30-Oct-2025"
+          "lastUpdate": "10-Nov-2025"
         },
         {
           "title": "Go live",
           "permalink": "/go-live/",
           "lastUpdate": "28-Oct-2025"
+        },
+        {
+          "title": "Maintain",
+          "permalink": "/maintain/",
+          "lastUpdate": "10-Nov-2025"
         }
       ],
-      "numPages": 4
+      "numPages": 5
     },
     "Integrations": {
       "pages": [
@@ -3345,7 +3391,7 @@
         {
           "title": "HubSpot",
           "permalink": "/integrations/hubspot/",
-          "lastUpdate": "28-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         },
         {
           "title": "New Relic",
@@ -3370,7 +3416,7 @@
         {
           "title": "Config Options",
           "permalink": "/get-started/config-options/",
-          "lastUpdate": "30-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         }
       ],
       "numPages": 3
@@ -3405,7 +3451,7 @@
         {
           "title": "Deploy",
           "permalink": "/go-live/deploy/",
-          "lastUpdate": "30-Oct-2025"
+          "lastUpdate": "10-Nov-2025"
         },
         {
           "title": "Go live",
@@ -3430,7 +3476,7 @@
         {
           "title": "HubSpot",
           "permalink": "/integrations/hubspot/",
-          "lastUpdate": "28-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         },
         {
           "title": "Integrate",
@@ -3443,6 +3489,11 @@
           "lastUpdate": "28-Oct-2025"
         },
         {
+          "title": "Maintain",
+          "permalink": "/maintain/",
+          "lastUpdate": "10-Nov-2025"
+        },
+        {
           "title": "Config Files",
           "permalink": "/get-started/config-files/",
           "lastUpdate": "27-Oct-2025"
@@ -3450,10 +3501,10 @@
         {
           "title": "Config Options",
           "permalink": "/get-started/config-options/",
-          "lastUpdate": "30-Oct-2025"
+          "lastUpdate": "13-Dec-2026"
         }
       ],
-      "numPages": 15
+      "numPages": 16
     },
     "Taxonomies": {
       "pages": [

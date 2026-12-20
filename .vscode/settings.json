@@ -1,6 +1,16 @@
 {
     "hubspot.beta": true,
     "python-envs.defaultEnvManager": "ms-python.python:system",
-    "python-envs.pythonProjects": [],
+    "python-envs.pythonProjects": [
+        {
+            "path": ".",
+            "envManager": "ms-python.python:system",
+            "packageManager": "ms-python.python:pip"
+        }
+    ],
+    "python.defaultInterpreterPath": "/Library/Frameworks/Python.framework/Versions/3.9/bin/python3",
+    "python.analysis.extraPaths": [
+        "/Library/Frameworks/Python.framework/Versions/3.9/lib/python3.9/site-packages"
+    ],
     "hubspot.hublLinting": true
 }

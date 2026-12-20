@@ -35,4 +35,8 @@ This documentation site template fully supports multilanguage when deployed with
 For other deployments (such as Netlify or custom deployment), you have to handle on your own the multilanguage deployment. Wehat we fully support is building the site in the language you configure to be built. Then, deployment of each language version is your task, based on the specifics of your deployment environment.
 
 # FAQ feature
-We provide an advanced faq generation feature. Each question and answer can be defined as separate md file, under doc-contents/_faq directory. If faq feature is activated for the site, when building the site, the faq section is automatically generated. The faq md file supports complex md syntax and liquid tags. Combined with the option to embedd external content at build time, you can refer directly the answer to a question to some content from other files (from your docs or from other public/private repos). 
+We provide an advanced faq generation feature. Each question and answer can be defined as separate md file, under doc-contents/_faq directory. If faq feature is activated for the site, when building the site, the faq section is automatically generated. The faq md file supports complex md syntax and liquid tags. Combined with the option to embedd external content at build time, you can refer directly the answer to a question to some content from other files (from your docs or from other public/private repos).
+
+# Summary technical docs:
+- Summary technical description can be found [here](https://deepwiki.com/pmc-community/jekyll-site-template)
+- MCP Connector: https://gitmcp.io/pmc-community/jekyll-site-template

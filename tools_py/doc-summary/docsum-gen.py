@@ -18,6 +18,7 @@ import numpy as np
 import re
 import json
 import time
+from typing import Any, cast
 
 import warnings
 warnings.filterwarnings("ignore", message="The sentencepiece tokenizer.*byte fallback.*")
@@ -599,13 +600,14 @@ def extract_keywords_from_text(text, embedding_model_name, top_n=5, min_ngram=1,
     feature_names = vectorizer.get_feature_names_out()
     if len(feature_names) == 0:
         return []
-    tfidf_scores = tfidf_matrix.sum(axis=0).A1
+    tfidf_scores = np.asarray(cast(Any, tfidf_matrix).toarray()).ravel()
     sorted_indices = tfidf_scores.argsort()[::-1]
     candidate_phrases = [feature_names[i] for i in sorted_indices if tfidf_scores[i] > 0]
     if not candidate_phrases:
         return []
     filtered_candidates = []
     for phrase in candidate_phrases:
+        phrase = str(phrase)
         if not (2 < len(phrase) < 50):
             continue
         if not re.search(r'[a-z]', phrase):
@@ -732,7 +734,7 @@ def reformulate_topic_sentence_worker(args):
     return ", ".join(keywords)
 
 def reformulate_topic_sentence_mp(topic_args_list, workers=DEFAULT_PROC_WORKERS):
-    results = [None] * len(topic_args_list)
+    results: list[str] = [""] * len(topic_args_list)
     with ProcessPoolExecutor(max_workers=workers) as executor:
         futures = {executor.submit(reformulate_topic_sentence_worker, args): idx for idx, args in enumerate(topic_args_list)}
         for f in tqdm(as_completed(futures), total=len(futures), desc="🧵 Reformulating topics (multi-proc)", ncols=TQDM_NCOLS):
@@ -900,8 +902,8 @@ if __name__ == "__main__":
     try:
         summary_json_data = summarize_documentation(FOLDER_PATH)
         save_summary(summary_json_data)
-    except RuntimeError as re:
-        print(f"\n🚫 An error occurred during summarization: {re}")
+    except RuntimeError as error:
+        print(f"\n🚫 An error occurred during summarization: {error}")
     except Exception as e:
         print(f"\nFatal error: {e}")
 

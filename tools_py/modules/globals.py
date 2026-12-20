@@ -53,6 +53,8 @@ def clean_up_text(text, to_remove_from_start=[]):
 def get_the_modified_files():
   build_settings_path = '_data/buildConfig.yml'
   rawContentFolder = get_key_value_from_yml(build_settings_path, 'rawContentFolder')
+  if not isinstance(rawContentFolder, str) or not rawContentFolder:
+      return []
   folder_path = rawContentFolder
   modified_files_path = f"{rawContentFolder}/modified_files.json"
 

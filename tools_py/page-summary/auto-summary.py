@@ -2,10 +2,20 @@ import re
 import sys
 import json
 import os
+import string
 import psutil
 import logging
 import warnings
-from multiprocessing import Pool, cpu_count, Manager, Lock
+import traceback
+import multiprocessing
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures.process import BrokenProcessPool
+
+# Must be set before transformers is imported
+os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
+os.environ["XLA_FLAGS"] = "--xla_cpu_enable_fast_math=false"
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
 # === THREAD SAFETY WARNING ===
@@ -15,24 +25,20 @@ from langdetect import detect, LangDetectException
 # === SUPPRESS WARNINGS/LOGS ===
 warnings.filterwarnings("ignore", message="resource_tracker: There appear to be")
 warnings.filterwarnings("ignore", category=FutureWarning, module="huggingface_hub.file_download")
-os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
-os.environ["XLA_FLAGS"] = "--xla_cpu_enable_fast_math=false"
 logging.getLogger('absl').setLevel(logging.ERROR)
 logging.getLogger('tensorflow').setLevel(logging.FATAL)
 from transformers.utils import logging as hf_logging
 hf_logging.set_verbosity_error()
 
-# === FORCED MULTIPROCESSING METHOD ===
-import multiprocessing
-multiprocessing.set_start_method('spawn', force=True)
-
 # === CUSTOM MODULE IMPORT ===
 tools_py_path = os.path.abspath(os.path.join('tools_py'))
 if tools_py_path not in sys.path:
     sys.path.append(tools_py_path)
-from modules.globals import get_key_value_from_yml, clean_up_text, get_the_modified_files, get_env_value
+from modules.globals import get_key_value_from_yml, clean_up_text, get_the_modified_files
 
-auth_token = get_env_value('.env', 'HUGGINGFACE_KEY')
+# The model is public, so send no token. False (not None) also ignores tokens saved on this machine.
+# For a private or gated model, put a valid token here instead.
+auth_token = False
 
 
 # === FIXED SEED FOR LANGDETECT ===
@@ -41,40 +47,72 @@ langdetect.detector_factory.DetectorFactory.seed = 42
 # === SETTINGS ===
 build_settings_path = '_data/buildConfig.yml'
 rawContentFolder = get_key_value_from_yml(build_settings_path, 'rawContentFolder')
-summaryLength = get_key_value_from_yml(build_settings_path, 'pyPageSummary')['summaryLength']
-return_tensors = get_key_value_from_yml(build_settings_path, 'pyPageSummary')['tokenizer']['return_tensors']
-prompt = get_key_value_from_yml(build_settings_path, 'pyPageSummary')['tokenizer']['prompt']
-usePrompt = get_key_value_from_yml(build_settings_path, 'pyPageSummary')['usePrompt']
-max_length = get_key_value_from_yml(build_settings_path, 'pyPageSummary')['tokenizer']['max_length']
-truncation = get_key_value_from_yml(build_settings_path, 'pyPageSummary')['tokenizer']['truncation']
-skip_special_tokens = get_key_value_from_yml(build_settings_path, 'pyPageSummary')['tokenizer']['skip_special_tokens']
-model_name = get_key_value_from_yml(build_settings_path, 'pyPageSummary')['model']['name']
-model_max_length = get_key_value_from_yml(build_settings_path, 'pyPageSummary')['model']['max_length']
-model_min_length = get_key_value_from_yml(build_settings_path, 'pyPageSummary')['model']['min_length']
-model_length_penalty = get_key_value_from_yml(build_settings_path, 'pyPageSummary')['model']['length_penalty']
-model_num_beams = get_key_value_from_yml(build_settings_path, 'pyPageSummary')['model']['num_beams']
-model_early_stopping = get_key_value_from_yml(build_settings_path, 'pyPageSummary')['model']['early_stopping']
+summary_cfg = get_key_value_from_yml(build_settings_path, 'pyPageSummary')
+if not isinstance(summary_cfg, dict):
+    summary_cfg = {}
+summaryLength = summary_cfg['summaryLength']
+usePrompt = summary_cfg['usePrompt']
+return_tensors = summary_cfg['tokenizer']['return_tensors']
+prompt = summary_cfg['tokenizer']['prompt']
+max_length = summary_cfg['tokenizer']['max_length']
+truncation = summary_cfg['tokenizer']['truncation']
+skip_special_tokens = summary_cfg['tokenizer']['skip_special_tokens']
+model_name = summary_cfg['model']['name']
+model_max_length = summary_cfg['model']['max_length']
+model_min_length = summary_cfg['model']['min_length']
+model_length_penalty = summary_cfg['model']['length_penalty']
+model_num_beams = summary_cfg['model']['num_beams']
+model_early_stopping = summary_cfg['model']['early_stopping']
+
+# Rough RAM needed by ONE worker. Raise it for large models.
+MEM_PER_WORKER_GB = float(os.environ.get("SUMMARY_MEM_PER_WORKER_GB", "4"))
 
 # === GLOBALS (PER PROCESS) ===
 model = None
 tokenizer = None
 
+
+def log(message):
+    """Progress goes to stderr, so stdout stays pure JSON."""
+    #print(f"[pid {os.getpid()}] {message}", file=sys.stderr, flush=True)
+
+
+def load_model():
+    loaded_model = AutoModelForSeq2SeqLM.from_pretrained(model_name, token=auth_token)
+    loaded_tokenizer = AutoTokenizer.from_pretrained(model_name, token=auth_token, use_fast=False)
+    return loaded_model, loaded_tokenizer
+
+
 # === INITIALIZER ===
-def init_worker():
+def init_worker(num_threads):
     global model, tokenizer
-    model = AutoModelForSeq2SeqLM.from_pretrained(model_name, token=auth_token)
-    tokenizer = AutoTokenizer.from_pretrained(model_name, token=auth_token, use_fast=False)
+    import torch
+    torch.set_num_threads(num_threads)  # stop workers fighting over the same cores
+    #log("loading model...")
+    model, tokenizer = load_model()
+    #log("model ready")
+
 
 # === HELPERS ===
-import string
 def strip_if_only_punctuation(text: str) -> str:
     if text and all(char in string.punctuation for char in text.strip()):
         return ''
     return text
 
+
 import nltk
 from nltk.tokenize import sent_tokenize
-nltk.download('punkt', quiet=True)
+
+
+def ensure_nltk_data():
+    """Run once in the parent, not in every worker."""
+    for package in ('punkt', 'punkt_tab'):  # newer NLTK needs punkt_tab
+        try:
+            nltk.data.find(f'tokenizers/{package}')
+        except LookupError:
+            #log(f"downloading nltk {package}...")
+            nltk.download(package, quiet=True)
+
 
 def is_sentence_complete(sentence: str) -> bool:
     """
@@ -92,6 +130,7 @@ def is_sentence_complete(sentence: str) -> bool:
     if not sentence[-1] in '.!?':
         return False
     return True
+
 
 def format_sentences(text: str) -> str:
     """
@@ -128,12 +167,16 @@ def format_sentences(text: str) -> str:
 
     return ' '.join(formatted)
 
+
 import langcodes
+
+
 def get_language_name(lang_code):
     try:
         return langcodes.Language.get(lang_code).language_name().capitalize()
     except Exception:
         return "English"
+
 
 def detect_language_langdetect(text, permalink):
     text = text.strip()
@@ -146,10 +189,12 @@ def detect_language_langdetect(text, permalink):
         print(f"\033[31m- PERMALINK: {permalink} ... LangDetectException, fallback to 'en'\033[0m", file=sys.stderr)
         return "en"
 
+
 def clean_model_output(text):
     text = re.sub(r'<extra_id_\d+>', '', text)
     text = re.sub(r'<\/?pad>', '', text)
     return text.strip()
+
 
 def preprocess_text(text):
     text = re.sub(r'```.*?```', '', text, flags=re.DOTALL)
@@ -157,23 +202,16 @@ def preprocess_text(text):
     text = re.sub(r'[^\w\s.,!?;:\-–—"\'()\[\]{}]', '', text)
     return text.strip()
 
-def summarize_text(text, lang="en"):
-    global model, tokenizer
 
+def summarize_text(text, lang="en"):
     if tokenizer is None or model is None:
         raise RuntimeError("Tokenizer or model not initialized in subprocess")
 
     text = preprocess_text(text)
 
     full_prompt = prompt % (get_language_name(lang), summaryLength)
+    modelPrompt = f'{full_prompt}: ' + text if usePrompt else text
 
-    if (usePrompt):
-        modelPrompt = f'{full_prompt}: ' + text
-    else:
-        modelPrompt = text
-
-    #print(f"{full_prompt}", file=sys.stderr)
-    
     inputs = tokenizer.encode(
         modelPrompt,
         return_tensors=return_tensors,
@@ -198,33 +236,35 @@ def summarize_text(text, lang="en"):
     interpretation = clean_up_text(interpretation, [f'{prompt}:', f'{full_prompt}:'])
     return interpretation
 
-def write_summary(payload, lock):
+
+def write_summary(payload):
+    # Only the parent process calls this, so no lock is needed
     summaries_path = f'{rawContentFolder}/autoSummary.json'
-    with lock:
-        summaries_data = {"summaries": []}
-        if os.path.exists(summaries_path):
-            with open(summaries_path, 'r') as file:
-                summaries_data = json.load(file)
+    summaries_data = {"summaries": []}
+    if os.path.exists(summaries_path):
+        with open(summaries_path, 'r', encoding='utf-8') as file:
+            summaries_data = json.load(file)
 
-        updated = False
-        for entry in summaries_data["summaries"]:
-            if entry["permalink"] == payload["permalink"]:
-                entry["summary"] = payload["summary"]
-                updated = True
-                break
+    for entry in summaries_data["summaries"]:
+        if entry["permalink"] == payload["permalink"]:
+            entry["summary"] = payload["summary"]
+            break
+    else:
+        summaries_data["summaries"].append(payload)
 
-        if not updated:
-            summaries_data["summaries"].append(payload)
+    # Write to a temp file first, so killing the script can't corrupt the JSON
+    temp_path = f'{summaries_path}.tmp'
+    with open(temp_path, 'w', encoding='utf-8') as file:
+        json.dump(summaries_data, file, indent=4)
+    os.replace(temp_path, summaries_path)
 
-        with open(summaries_path, 'w') as file:
-            json.dump(summaries_data, file, indent=4)
 
 def process_file_mp(file_name):
-    global model, tokenizer
     try:
-        with open(file_name, 'r') as file:
+        with open(file_name, 'r', encoding='utf-8') as file:
             text = file.read()
-    except Exception:
+    except Exception as error:
+        log(f"failed to read {file_name}: {error}")
         return {"message": f"failed to read {file_name}", "payload": {}}
 
     permalink = os.path.basename(file_name)[:-4].replace('_', '/')
@@ -233,6 +273,7 @@ def process_file_mp(file_name):
     except Exception:
         lang = 'en'
 
+    #log(f"summarizing {permalink}...")
     summary = summarize_text(text, lang=lang)
 
     full_prompt = prompt % (get_language_name(lang), summaryLength)
@@ -240,7 +281,7 @@ def process_file_mp(file_name):
     summary = summary.replace(full_prompt, '').strip()
     summary = strip_if_only_punctuation(summary).strip()
 
-    print(f"\033[33m- PERMALINK: {permalink} ... {lang}\033[0m", file=sys.stderr)
+    print(f"\033[33m- PERMALINK: {permalink} ... {lang}\033[0m", file=sys.stderr, flush=True)
 
     return {
         "message": f"processed {permalink}",
@@ -250,32 +291,64 @@ def process_file_mp(file_name):
         }
     }
 
-def process_files(file_names, pageList=None):
-    total_memory = psutil.virtual_memory().total
-    #cpu_limit = max(1, int(cpu_count() * 0.6))
-    cpu_limit = min(len(file_names), max(1, int(cpu_count() * 0.6)))
 
-    with Manager() as manager:
-        write_lock = manager.Lock()
+def pick_worker_count(file_count):
+    """Limit workers by CPU AND free RAM: every worker holds its own model."""
+    by_cpu = max(1, (os.cpu_count() or 1) // 4)
+    by_memory = max(1, int(psutil.virtual_memory().available / (MEM_PER_WORKER_GB * 1024 ** 3)))
+    override = os.environ.get("SUMMARY_WORKERS")
+    limit = int(override) if override else min(by_cpu, by_memory)
+    return max(1, min(file_count, limit))
 
-        with Pool(
-            processes=cpu_limit,
-            initializer=init_worker
+
+def process_files(file_names):
+    ensure_nltk_data()
+
+    # Load once here first: downloads the model a single time, and a bad token,
+    # model name or missing package fails loudly before any worker starts.
+    #log(f"checking that {model_name} loads...")
+    load_model()
+
+    workers = pick_worker_count(len(file_names))
+    threads = max(1, (os.cpu_count() or 1) // workers)
+    #log(f"{len(file_names)} file(s), {workers} worker(s), {threads} thread(s) each")
+
+    failed = []
+    try:
+        with ProcessPoolExecutor(
+            max_workers=workers,
+            mp_context=multiprocessing.get_context('spawn'),
+            initializer=init_worker,
+            initargs=(threads,)
         ) as pool:
-            results = pool.map(process_file_mp, file_names)
+            futures = {pool.submit(process_file_mp, name): name for name in file_names}
 
-        for result in results:
-            if result and result.get("payload"):
-                write_summary(result["payload"], write_lock)
-                print(json.dumps(result), flush=True)
+            # Save each result as it arrives, not all at the end
+            for done, future in enumerate(as_completed(futures), start=1):
+                file_name = futures[future]
+                try:
+                    result = future.result()
+                except BrokenProcessPool:
+                    raise
+                except Exception:
+                    log(f"FAILED {file_name}\n{traceback.format_exc()}")
+                    failed.append(file_name)
+                    continue
+
+                if result.get("payload"):
+                    write_summary(result["payload"])
+                    print(json.dumps(result), flush=True)
+                log(f"progress {done}/{len(file_names)}")
+    except BrokenProcessPool:
+        sys.exit("A worker process died (often out of memory). "
+                 "Retry with SUMMARY_WORKERS=1 and check the messages above.")
+
+    if failed:
+        sys.exit(f"{len(failed)} file(s) failed: {', '.join(failed)}")
+
 
 # === ENTRY POINT ===
 if __name__ == "__main__":
     modified_files = get_the_modified_files()
-    if len(modified_files) > 0:
-        try:
-            json_data = json.loads(sys.argv[1])
-        except (IndexError, json.JSONDecodeError):
-            json_data = None
-        pageList = json_data['pageList'] if json_data is not None else None
-        process_files(modified_files, pageList)
+    if modified_files:
+        process_files(modified_files)

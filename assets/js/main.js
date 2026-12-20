@@ -47,7 +47,7 @@ window.customiseTheme = (pageObj = null) => {
     // clean local storage, remove orphan datatables such as site-pages searchPanes tables
     getOrphanDataTables('').forEach( table => { localStorage.removeItem(table); });
     
-    setTheTheme();
+    setTimeout(()=>setTheTheme(), 100);
     setGoToTopBtn();
     if (pagePermalink !== '/') setFullPageToc();
     if (pagePermalink !== '/') handleTocOnWindowsResize();
@@ -59,7 +59,6 @@ window.customiseTheme = (pageObj = null) => {
     additionalSiteMenuButtonOnMobile(); // button to switch off the site menu
     handleSiteMenuClickOnMobile(); // switch off site menu when click on elements that doesn't change the page
     handleTocOnMobile(); // page ToC functionality on mobile
-    
 
     $(document).ready(() => {
         setResizeObserver_height('body', () => adjustBodyHeight_mobile()); // keep site-footer at bottom of screen on mobile
@@ -129,9 +128,28 @@ window.customiseTheme = (pageObj = null) => {
         //setTimeout(()=>clearTheUrl(),500);
     });
 
+    correctHighlightClassStyle();
+    ensureCorrectSiteFooter();
+
 }
 
 /* HERE ARE THE FUNCTIONS */
+const ensureCorrectSiteFooter = () => {
+    // ensure that site-footer class is positioned and styled well on mobile
+    if (preFlight.envInfo.device.deviceType === 'mobile') {
+        $('.site-footer').replaceWith(function () {
+            return $('<div>', {
+                class: this.className
+            }).append($(this).contents()).removeClass('site-footer').addClass('site-footer-mobile border-top border-secondary border-opacity-25 mx-2 p-2');
+        });
+        $('.site-footer-mobile').appendTo('body').children().addClass('ghBtnLink');
+    }
+}
+
+const correctHighlightClassStyle = () => {
+    $('.highlight pre').addClass('p-4 bg-transparent');
+    $('.highlight pre').parent().addClass('border border-secondary border-opacity-25 bg-secondary bg-opacity-10');
+}
 
 const setPrefLang = () => {
     $(document)

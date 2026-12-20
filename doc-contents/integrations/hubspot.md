@@ -65,3 +65,16 @@ When using the pattern above, embedding a HubSpot form into the documents means:
   content="There is no limitations to the number of style and js scripts to can use to customise your form. Feel free to split your code in as many files as you need, but do not forget to include them all in the form activation function. You may also use SASS/SCSS to generate your styles, but be aware that only CSS files can be sent to the form for styling"
   title="Style/Customisations" 
 %}
+
+# Limitations
+
+{% include elements/alert.html 
+  class="warning" 
+  content="Before using this way of HubSpot forms integration you have to check if your HubSpot account allows embedding forms with `hbspt.create()` method. If not, you may need to use other methods to embed a HubSpot form by modifying `_includes/siteIncludes/partials/page-common/page-feedback-form.html`."
+  title="Legacy forms"
+%}
+
+There are three easy way to check if you can embed legacy HubSpot forms:
+- if your HubSpot account was created in 2025, most probably it does not allow legacy forms
+- go to `Marketing ➡️ Forms` and click on Create new form. If you will see `Legacy Form Editor` option, then you are ok, choose it and integrate the form as earlier explained. If you don't see this option, then your account does not allow legacy forms
+- opem a form in edit mode and get the embed code for it. If the embed code contains `hbspt.create(...)`, then you are ok. If you don't see this piece of code, then your account does not allow legacy forms

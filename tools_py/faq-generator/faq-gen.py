@@ -68,6 +68,8 @@ E5_MODEL_NAME = "intfloat/e5-base-v2"
 def remove_xla_device_from_config(model_name_or_path):
     try:
         config_path = cached_file(model_name_or_path, "config.json")
+        if config_path is None:
+            return
         config_file = Path(config_path)
         if config_file.exists():
             config = json.loads(config_file.read_text())
@@ -144,7 +146,7 @@ def split_into_chunks_sensitive(text, tokenizer, chunk_token_limit, n, device):
 
         similarities = []
         for i in range(1, len(block_embeddings)):
-            sim = cosine_similarity([block_embeddings[i]], [block_embeddings[i - 1]])[0][0]
+            sim = cosine_similarity(block_embeddings[i:i + 1], block_embeddings[i - 1:i])[0][0]
             similarities.append(sim)
 
         sim_array = np.array(similarities)
@@ -306,8 +308,9 @@ def rank_questions_by_relevance(questions, context):
     if not questions:
         return []
     vectorizer = TfidfVectorizer().fit([context] + [q["question"] for q in questions])
-    vectors = vectorizer.transform([context] + [q["question"] for q in questions])
-    similarities = cosine_similarity(vectors[0:1], vectors[1:]).flatten()
+    context_vector = vectorizer.transform([context])
+    question_vectors = vectorizer.transform([q["question"] for q in questions])
+    similarities = cosine_similarity(context_vector, question_vectors).flatten()
     scored = list(zip(similarities, questions))
     scored.sort(reverse=True, key=lambda x: x[0])
     return [item[1] for item in scored[:FINAL_FAQ_COUNT]]

@@ -29,13 +29,11 @@ tools_py_path = os.path.abspath(os.path.join("tools_py"))
 if tools_py_path not in sys.path:
     sys.path.append(tools_py_path)
 
-from modules.globals import (
-    get_key_value_from_yml,
-    get_env_value,
-)
+from modules.globals import get_key_value_from_yml
 
-# Load auth token
-auth_token = get_env_value(".env", "HUGGINGFACE_KEY")
+# The model is public, so send no token. False (not None) also ignores tokens saved on this machine.
+# For a private or gated model, put a valid token here instead.
+auth_token = False
 
 # ─── ENV & RESOURCE LIMITS (STRICT 40% MAX) ──────────────────────────────────
 RESOURCE_LIMIT_PERCENT = 0.40
@@ -47,7 +45,7 @@ MAX_MEMORY_BYTES = int(total_memory * RESOURCE_LIMIT_PERCENT)
 os.environ["TRANSFORMERS_MAX_MEM"] = str(MAX_MEMORY_BYTES)
 
 # Thread/CPU Limit
-MAX_THREADS = max(1, int(os.cpu_count() * RESOURCE_LIMIT_PERCENT))
+MAX_THREADS = max(1, int((os.cpu_count() or 1) * RESOURCE_LIMIT_PERCENT))
 os.environ["OMP_NUM_THREADS"] = str(MAX_THREADS)
 os.environ["OPENBLAS_NUM_THREADS"] = str(MAX_THREADS)
 os.environ["MKL_NUM_THREADS"] = str(MAX_THREADS)
@@ -73,6 +71,8 @@ warnings.filterwarnings("ignore")
 # ─── CONFIG ───────────────────────────────────────────────────────────────────
 build_settings_path = "_data/buildConfig.yml"
 page_keywords_cfg = get_key_value_from_yml(build_settings_path, "pageKeywords")
+if not isinstance(page_keywords_cfg, dict):
+    page_keywords_cfg = {}
 
 MIN_KEYWORDS = int(page_keywords_cfg.get("minKeywords", 5))
 MAX_KEYWORDS = int(page_keywords_cfg.get("maxKeywords", 20))
@@ -97,7 +97,7 @@ def detect_device():
             _DEVICE = "cpu"
     except Exception:
         _DEVICE = "cpu"
-    
+
     return _DEVICE
 
 
@@ -135,7 +135,9 @@ def get_models() -> Dict:
     except Exception:
         pass
 
-    kw_model = KeyBERT(model=embedder)
+    # KeyBERT accepts a SentenceTransformer instance at runtime; its type
+    # annotation incorrectly restricts this argument to str.
+    kw_model = KeyBERT(model=embedder)  # type: ignore[arg-type]
     tokenizer = AutoTokenizer.from_pretrained("intfloat/e5-base-v2", legacy=False, token=auth_token)
 
     _MODELS = {
@@ -223,7 +225,7 @@ def process_content(filename: str, content: str) -> Dict:
     print(f"{YELLOW}- PERMALINK: {filename} ... extracting keywords {RESET}", file=sys.stderr)
 
     content = remove_code_blocks(content)
-    
+
     all_kw = extract_keywords_keybert(content, MAX_KEYWORDS)
     return {"keywords": all_kw}
 
